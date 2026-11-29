@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon espace NSI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#14213d; --muted:#5c677d; --line:#dfe3ea;
+  --accent:#0f766e; --accent-ink:#ffffff; --soft:#e4f2f0; --code:#eef1f5;
+  --sans:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10151c; --surface:#18202a; --ink:#e8edf3; --muted:#9aa6b8; --line:#2a3544;
+    --accent:#4fd1c0; --accent-ink:#0b1a18; --soft:#1b3330; --code:#0f141b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10151c; --surface:#18202a; --ink:#e8edf3; --muted:#9aa6b8; --line:#2a3544;
+  --accent:#4fd1c0; --accent-ink:#0b1a18; --soft:#1b3330; --code:#0f141b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+header.top{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:-.01em;margin-right:auto}
+.brand span{font-family:var(--mono);font-weight:500;color:var(--accent)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a,.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;
+  border:1px solid transparent;background:transparent;color:var(--ink);
+  font:600 .95rem var(--sans);text-decoration:none;cursor:pointer;
+  transition:transform .15s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+nav a:hover{background:var(--soft)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.btn{border-color:var(--line);background:var(--surface)}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 16px rgba(15,118,110,.18)}
+nav a:active,.btn:active{transform:translateY(0) scale(.96)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon-btn{padding:9px 12px}
+
+main{padding:48px 0 80px;min-height:70vh}
+.view{display:none}
+.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 12px}
+h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 36px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.tile{
+  display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:14px;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.tile:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 24px rgba(15,118,110,.16)}
+.tile:active{transform:translateY(-1px) scale(.98)}
+.tile p{margin:0;color:var(--muted);font-size:.95rem}
+.tile .count{font-family:var(--mono);font-size:.85rem;color:var(--accent);margin-top:8px}
+
+.list{display:grid;gap:12px}
+.row{
+  display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
+}
+.row small{color:var(--muted);display:block}
+.tag{font:500 .8rem var(--mono);padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--accent)}
+.tag.wip{background:var(--code);color:var(--muted)}
+.row .right{display:flex;gap:10px;align-items:center}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+
+.avg{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.avg b{font-size:2.6rem;letter-spacing:-.03em}
+.avg span{color:var(--muted)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:12px 18px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.9rem;background:var(--code)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-weight:500}
+
+dialog{
+  width:min(720px,calc(100% - 32px));max-height:86vh;padding:0;border:1px solid var(--line);
+  border-radius:16px;background:var(--surface);color:var(--ink);
+}
+dialog::backdrop{background:rgba(10,15,22,.55)}
+dialog[open]{animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 24px 8px}
+.d-body{padding:8px 24px 24px;overflow:auto;max-height:calc(86vh - 110px)}
+.d-body h3{margin:22px 0 8px;font-size:1rem}
+pre{margin:0;padding:14px 16px;background:var(--code);border-radius:10px;overflow-x:auto;font:400 .88rem/1.6 var(--mono)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{box-shadow:0 6px 16px rgba(15,118,110,.35)}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select{font:500 .95rem var(--sans);padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;max-width:100%}
+.ed{width:100%;min-height:320px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--code);color:var(--ink);font:400 .92rem/1.6 var(--mono);tab-size:4;resize:vertical}
+.out-t{margin:20px 0 8px;font-size:1rem}
+#out{min-height:140px;max-height:420px;overflow:auto;white-space:pre-wrap;background:#0d1117;color:#d7e0ea;border:1px solid #2a3544;border-radius:12px;padding:16px}
+#out.err{color:#ff7b72}
+.tortue{display:none;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+[hidden]{display:none!important}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-weight:600;font-size:.92rem}
+.field input{font:400 1rem var(--sans);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-bar{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.err-msg{color:#c0392b;font-size:.9rem;min-height:1.3em;margin:0 0 6px}
+.hint{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 28px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.stat b{display:block;font-size:2rem;letter-spacing:-.03em;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.meter{height:6px;border-radius:99px;background:var(--code);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font:500 .88rem var(--sans);padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.search{font:400 1rem var(--sans);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;max-width:360px;margin-bottom:12px}
+@media print{header.top,footer,.bar,.chips,.search{display:none}.view{display:block!important}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#accueil">NSI<span>_</span>cours</a>
+    <nav aria-label="Navigation principale">
+      <a href="#atelier">Atelier</a>
+      <a href="#exercices">Cahier d’exercices</a>
+      <a href="#lecons">Leçons</a>
+      <a href="#notes">Mes notes</a>
+      <a href="#langages">Langages</a>
+    </nav>
+    <button class="btn icon-btn" id="theme" aria-label="Changer de thème">◐</button>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="view on" id="accueil">
+    <h1>Mon espace NSI</h1>
+    <p class="lead">Mes exercices, mes leçons, mes notes et des fiches d’aide sur les langages de programmation, réunis au même endroit.</p>
+    <p class="hint" id="mode" style="margin:-20px 0 24px"></p>
+    <div class="stats" id="stats"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="view" id="exercices">
+    <h1>Cahier d’exercices</h1>
+    <p class="lead">Les exercices que j’ai réalisés, classés par chapitre.</p>
+    <div class="bar"><button class="btn primary" id="add-exo">Ajouter un exercice</button></div>
+    <input type="search" class="search" id="q-exo" placeholder="Rechercher un exercice" aria-label="Rechercher un exercice">
+    <div class="chips" id="chips-exo"></div>
+    <div class="list" id="list-exos"></div>
+  </section>
+
+  <section class="view" id="lecons">
+    <h1>Leçons</h1>
+    <p class="lead">Toutes les leçons du cours, à relire quand il le faut.</p>
+    <div class="bar"><button class="btn primary" id="add-lecon">Ajouter une leçon</button></div>
+    <div class="list" id="list-lecons"></div>
+  </section>
+
+  <section class="view" id="notes">
+    <h1>Mes notes</h1>
+    <p class="lead">Mes résultats en NSI, avec la moyenne calculée automatiquement.</p>
+    <div class="bar"><button class="btn primary" id="add-note">Ajouter une note</button>
+      <button class="btn" id="restore" hidden>Rétablir les notes supprimées</button></div>
+    <div class="avg"><b id="moy">–</b><span id="moy-label">moyenne sur 20</span></div>
+    <div id="chart"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Date</th><th>Évaluation</th><th>Note</th><th>Moyenne du groupe</th><th>Coef.</th><th></th></tr></thead>
+      <tbody id="body-notes"></tbody>
+    </table></div>
+  </section>
+
+  <section class="view" id="langages">
+    <h1>Langages de programmation</h1>
+    <p class="lead">Choisis un langage pour ouvrir sa fiche d’aide.</p>
+    <div class="tiles" id="tiles-lang"></div>
+  </section>
+
+  <section class="view" id="atelier">
+    <h1>Atelier</h1>
+    <p class="lead">Écris du code Python et lance-le directement ici. Tu peux aussi partir d’un de tes exercices.</p>
+    <div class="bar">
+      <button class="btn primary" id="run">Exécuter</button>
+      <button class="btn" id="clear">Tout effacer</button>
+      <select id="load" aria-label="Charger un exercice"><option value="">Charger un exercice…</option></select>
+    </div>
+    <textarea class="ed" id="code" spellcheck="false" aria-label="Éditeur de code Python" placeholder="print('Bonjour NSI !')"></textarea>
+    <h2 class="out-t">Console</h2>
+    <pre id="out" aria-live="polite">>>> Clique sur Exécuter pour voir le résultat ici.</pre>
+    <div id="tortue" class="tortue" aria-label="Dessin de la tortue"></div>
+    <p class="hint">Python se charge au premier lancement (connexion internet nécessaire). Le module turtle fonctionne : le dessin s’affiche sous la console. Ton code est gardé automatiquement. Astuce : Ctrl + Entrée lance le programme.</p>
+  </section>
+
+</div>
+</main>
+
+<footer><div class="wrap">Cours de NSI · Site personnel</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="d-head">
+    <div><h2 id="dlg-title"></h2><p class="lead" id="dlg-desc" style="margin:4px 0 0"></p></div>
+    <button class="btn" id="close" aria-label="Fermer">Fermer</button>
+  </div>
+  <div class="d-body" id="dlg-body"></div>
+</dialog>
+
+<dialog id="dlg-note" aria-labelledby="note-title">
+  <div class="d-head"><h2 id="note-title">Ajouter une note</h2></div>
+  <div class="d-body">
+    <form id="f-note" novalidate>
+      <div class="field"><label for="n-nom">Évaluation</label><input id="n-nom" type="text" placeholder="Ex. Contrôle : les fonctions" autocomplete="off"></div>
+      <div class="field"><label for="n-date">Date</label><input id="n-date" type="date"></div>
+      <div class="two">
+        <div class="field"><label for="n-note">Ma note</label><input id="n-note" type="number" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="field"><label for="n-sur">Sur</label><input id="n-sur" type="number" step="1" min="1" value="20" inputmode="decimal"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="n-coef">Coefficient</label><input id="n-coef" type="number" step="0.5" min="0.5" value="1" inputmode="decimal"></div>
+        <div class="field"><label for="n-groupe">Moyenne du groupe (facultatif)</label><input id="n-groupe" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      </div>
+      <p class="err-msg" id="n-err" role="alert"></p>
+      <div class="form-bar"><button type="button" class="btn" id="n-cancel">Annuler</button><button type="button" class="btn primary" id="n-save">Enregistrer</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-exo" aria-labelledby="x-h">
+  <div class="d-head"><h2 id="x-h">Ajouter un exercice</h2></div>
+  <div class="d-body">
+    <div class="field"><label for="x-titre">Titre</label><input id="x-titre" type="text" placeholder="Ex. Les boucles for" autocomplete="off"></div>
+    <div class="field"><label for="x-chap">Chapitre</label><input id="x-chap" type="text" placeholder="Ex. Python · Boucles" autocomplete="off"></div>
+    <div class="field"><label for="x-code">Code Python (facultatif)</label><textarea class="ed" id="x-code" spellcheck="false" style="min-height:180px"></textarea></div>
+    <p class="err-msg" id="x-err" role="alert"></p>
+    <div class="form-bar"><button type="button" class="btn" id="x-cancel">Annuler</button><button type="button" class="btn primary" id="x-save">Enregistrer</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-lecon" aria-labelledby="l-h">
+  <div class="d-head"><h2 id="l-h">Ajouter une leçon</h2></div>
+  <div class="d-body">
+    <div class="field"><label for="l-titre">Titre</label><input id="l-titre" type="text" placeholder="Ex. Les fonctions" autocomplete="off"></div>
+    <div class="field"><label for="l-chap">Chapitre</label><input id="l-chap" type="text" placeholder="Ex. Chapitre 4" autocomplete="off"></div>
+    <div class="field"><label for="l-lien">Lien vers la leçon (facultatif)</label><input id="l-lien" type="text" placeholder="https://…" autocomplete="off"></div>
+    <div class="field"><label for="l-texte">Ou écris le cours ici (facultatif)</label><textarea class="ed" id="l-texte" style="min-height:160px;font-family:var(--sans)"></textarea></div>
+    <p class="err-msg" id="l-err" role="alert"></p>
+    <div class="form-bar"><button type="button" class="btn" id="l-cancel">Annuler</button><button type="button" class="btn primary" id="l-save">Enregistrer</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-ok" aria-labelledby="ok-msg">
+  <div class="d-body">
+    <p id="ok-msg" style="margin:20px 0 14px;font-weight:600"></p>
+    <div class="field"><input id="ok-in" type="text" hidden aria-label="Ta réponse"></div>
+    <div class="form-bar"><button type="button" class="btn" id="ok-non">Annuler</button><button type="button" class="btn primary" id="ok-oui">OK</button></div>
+  </div>
+</dialog>
+
+<script>
+let CODES = {};
+</script>
+<script>
+/* ============ À MODIFIER : tes contenus ============ */
+
+// Exercices : fichier = lien vers ton exercice (ex. "exercices/ex1.py"), laisse "" s’il n’y en a pas encore
+let EXERCICES = [];
+
+// Leçons : fichier = lien vers ta leçon (ex. "lecons/chap1.pdf")
+let LECONS = [];
+
+// Notes : "sur" = barème de la note, "coef" = coefficient, "groupe" = moyenne du groupe (laisse null si inconnue)
+const MOYENNE_OFFICIELLE = null;   // moyenne affichée par ton lycée (mets null pour la calculer automatiquement)
+const NOTES = [];
+
+// Fiches d’aide
+const LANGAGES = [
+  { nom:"Python", desc:"Simple et lisible, c’est le langage principal du cours de NSI.", fiche:[
+    ["Afficher et lire", String.raw`nom = input("Ton nom ? ")
+age = int(input("Ton âge ? "))   # input renvoie toujours du texte
+print("Bonjour", nom, "tu as", age, "ans")`],
+    ["Variables et types", String.raw`a = 5          # int (entier)
+b = 3.14       # float (décimal)
+c = "NSI"      # str (texte)
+d = True       # bool (vrai / faux)
+type(a)        # <class 'int'>
+int("12"); float("2.5"); str(7)   # conversions`],
+    ["Opérations", String.raw`7 + 2    # 9      addition
+7 - 2    # 5      soustraction
+7 * 2    # 14     multiplication
+7 / 2    # 3.5    division
+7 // 2   # 3      division entière
+7 % 2    # 1      reste (modulo)
+7 ** 2   # 49     puissance
+x += 1   # même chose que x = x + 1`],
+    ["Comparaisons et logique", String.raw`==  !=  <  <=  >  >=
+a > 0 and a < 10     # et
+a < 0 or a > 10      # ou
+not (a == 5)         # non
+5 in [1, 5, 7]       # appartenance : True`],
+    ["Chaînes de caractères", String.raw`s = "bonjour"
+len(s)            # 7
+s[0]              # 'b' (premier caractère)
+s[-1]             # 'r' (dernier)
+s[1:4]            # 'onj' (tranche)
+s.upper()         # 'BONJOUR'
+s.replace("o", "0")
+"a-b-c".split("-")   # ['a', 'b', 'c']
+f"{s} a {len(s)} lettres"   # f-string`],
+    ["Conditions", String.raw`if x > 0:
+    print("positif")
+elif x == 0:
+    print("nul")
+else:
+    print("négatif")`],
+    ["Boucle for", String.raw`for i in range(5):          # 0, 1, 2, 3, 4
+    print(i)
+
+for i in range(2, 10, 2):    # 2, 4, 6, 8
+    print(i)
+
+for lettre in "NSI":
+    print(lettre)`],
+    ["Boucle while", String.raw`n = 0
+while n < 10:
+    n += 1
+    if n == 5:
+        continue    # passe au tour suivant
+    if n == 8:
+        break       # sort de la boucle
+print(n)`],
+    ["Listes", String.raw`L = [3, 1, 2]
+L.append(4)        # ajoute à la fin
+L.insert(0, 9)     # insère à l'indice 0
+L.remove(1)        # supprime la valeur 1
+L.pop()            # retire et renvoie le dernier
+L.sort()           # trie la liste
+len(L); sum(L); max(L); min(L)
+L[0]; L[-1]; L[1:3]
+carres = [i**2 for i in range(5)]   # liste en compréhension`],
+    ["Tuples et ensembles", String.raw`t = (1, 2, 3)      # tuple : non modifiable
+x, y = (4, 5)      # décomposition
+e = {1, 2, 2, 3}   # ensemble : pas de doublons -> {1, 2, 3}
+e.add(4)`],
+    ["Dictionnaires", String.raw`eleve = {"nom": "Léa", "age": 17}
+eleve["age"]            # 17
+eleve["classe"] = "1ère" # ajoute une clé
+"nom" in eleve          # True
+for cle, val in eleve.items():
+    print(cle, val)`],
+    ["Fonctions", String.raw`def aire(l, h=1):       # h vaut 1 par défaut
+    """Renvoie l'aire d'un rectangle."""
+    return l * h
+
+print(aire(3, 4))        # 12
+print(aire(5))           # 5`],
+    ["Modules utiles", String.raw`import math
+math.sqrt(16)     # 4.0
+math.pi           # 3.14159...
+math.floor(2.7)   # 2
+
+import random
+random.randint(1, 6)       # entier entre 1 et 6
+random.choice(["a", "b"])  # élément au hasard`],
+    ["Gérer les erreurs", String.raw`try:
+    n = int(input("Un nombre : "))
+    print(10 / n)
+except ValueError:
+    print("Ce n'est pas un nombre")
+except ZeroDivisionError:
+    print("Division par zéro")`],
+    ["Lire et écrire un fichier", String.raw`with open("notes.txt", "w") as f:    # "w" écrit, "a" ajoute
+    f.write("Bonjour\n")
+
+with open("notes.txt", "r") as f:    # "r" lit
+    for ligne in f:
+        print(ligne.strip())`],
+    ["Erreurs fréquentes", String.raw`# SyntaxError      -> il manque un ':' ou une parenthèse
+# IndentationError  -> mauvaise indentation (4 espaces)
+# NameError         -> variable non définie ou mal orthographiée
+# TypeError         -> mélange de types ("a" + 1)
+# IndexError        -> indice hors de la liste
+# ZeroDivisionError -> division par 0`]
+  ], liens:[
+    ["Documentation officielle de Python (français)","https://docs.python.org/fr/3/"],
+    ["Tutoriel officiel de Python","https://docs.python.org/fr/3/tutorial/"],
+    ["Python Tutor : voir son code s’exécuter pas à pas","https://pythontutor.com/"]
+  ]},
+
+  { nom:"JavaScript", desc:"Le langage des pages web, exécuté directement dans le navigateur.", fiche:[
+    ["Afficher", String.raw`console.log("Bonjour", 5);   // dans la console (F12)
+alert("Salut !");            // fenêtre pop-up
+const nom = prompt("Ton nom ?");`],
+    ["Variables et types", String.raw`let age = 17;         // modifiable
+const pi = 3.14;       // constante
+let nom = "Léa";       // string
+let ok = true;         // boolean
+typeof age;            // "number"
+Number("12"); String(7); parseInt("42px");`],
+    ["Opérateurs", String.raw`+  -  *  /  %  **
+a += 1;  a++;
+===  !==  <  >  <=  >=    // préfère === à ==
+&&  ||  !                  // et, ou, non`],
+    ["Chaînes", String.raw`const s = "bonjour";
+s.length;                  // 7
+s.toUpperCase();
+s.slice(1, 4);             // "onj"
+s.includes("jou");         // true
+s.split("o");
+"Salut " + nom;          // concaténation`],
+    ["Conditions", String.raw`if (age >= 18) {
+  console.log("majeur");
+} else if (age >= 16) {
+  console.log("presque");
+} else {
+  console.log("mineur");
+}
+const statut = age >= 18 ? "majeur" : "mineur";   // opérateur ternaire`],
+    ["Boucles", String.raw`for (let i = 0; i < 5; i++) {
+  console.log(i);
+}
+
+let n = 0;
+while (n < 3) { n++; }
+
+for (const x of [10, 20, 30]) {
+  console.log(x);
+}`],
+    ["Fonctions", String.raw`function carre(n) {
+  return n * n;
+}
+const double = n => n * 2;          // fonction fléchée
+const somme = (a, b) => a + b;`],
+    ["Tableaux", String.raw`const t = [3, 1, 2];
+t.push(4);                      // ajoute à la fin
+t.pop();                        // retire le dernier
+t.length;
+t.sort((a, b) => a - b);
+t.map(x => x * 2);              // transforme chaque élément
+t.filter(x => x > 1);           // garde certains éléments
+t.includes(2);                  // true`],
+    ["Objets", String.raw`const eleve = { nom: "Léa", age: 17 };
+eleve.nom;              // "Léa"
+eleve.classe = "1ère";  // ajoute une propriété
+Object.keys(eleve);`],
+    ["Agir sur la page (DOM)", String.raw`const titre = document.querySelector("h1");
+titre.textContent = "Nouveau titre";
+titre.style.color = "teal";
+
+const bouton = document.querySelector("#mon-bouton");
+bouton.addEventListener("click", () => {
+  alert("Cliqué !");
+});`],
+    ["JSON", String.raw`const texte = JSON.stringify({ a: 1 });   // objet -> texte
+const objet = JSON.parse(texte);          // texte -> objet`]
+  ], liens:[
+    ["MDN Web Docs : JavaScript (français)","https://developer.mozilla.org/fr/docs/Web/JavaScript"],
+    ["Le tutoriel JavaScript moderne","https://fr.javascript.info/"]
+  ]},
+
+  { nom:"HTML / CSS", desc:"HTML structure la page, CSS lui donne son apparence.", fiche:[
+    ["Page minimale", String.raw`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Ma page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Bonjour</h1>
+  <p>Un paragraphe.</p>
+</body>
+</html>`],
+    ["Texte", String.raw`<h1>Titre principal</h1>
+<h2>Sous-titre</h2>
+<p>Du texte en <strong>gras</strong> et en <em>italique</em>.</p>
+<br>   <!-- saut de ligne -->
+<hr>   <!-- ligne horizontale -->`],
+    ["Liens et images", String.raw`<a href="page2.html">Un lien</a>
+<a href="https://www.wikipedia.org" target="_blank">Lien externe</a>
+<img src="photo.jpg" alt="Description de l'image" width="300">`],
+    ["Listes", String.raw`<ul>              <!-- liste à puces -->
+  <li>Pommes</li>
+  <li>Poires</li>
+</ul>
+<ol>              <!-- liste numérotée -->
+  <li>Étape 1</li>
+  <li>Étape 2</li>
+</ol>`],
+    ["Tableau", String.raw`<table>
+  <tr><th>Nom</th><th>Note</th></tr>
+  <tr><td>Léa</td><td>15</td></tr>
+</table>`],
+    ["Formulaire", String.raw`<form>
+  <label for="nom">Nom :</label>
+  <input type="text" id="nom" name="nom">
+  <input type="checkbox" id="ok"> <label for="ok">J'accepte</label>
+  <select name="niveau">
+    <option>Seconde</option>
+    <option>Première</option>
+  </select>
+  <button type="submit">Envoyer</button>
+</form>`],
+    ["Structure sémantique", String.raw`<header>...</header>
+<nav>...</nav>
+<main>
+  <section>...</section>
+  <article>...</article>
+</main>
+<footer>...</footer>
+<div>...</div>   <!-- bloc générique -->
+<span>...</span> <!-- texte générique en ligne -->`],
+    ["Sélecteurs CSS", String.raw`p { color: navy; }              /* toutes les balises p */
+.carte { padding: 16px; }       /* tous les éléments class="carte" */
+#menu { background: #eee; }     /* l'élément id="menu" */
+nav a { text-decoration: none; }/* les a dans nav */
+a:hover { color: red; }         /* au survol */`],
+    ["Couleurs, texte, bordures", String.raw`h1 {
+  color: #0f766e;               /* ou rgb(15,118,110), teal... */
+  font-family: Arial, sans-serif;
+  font-size: 2rem;
+  text-align: center;
+  background-color: #f6f7f9;
+  border: 2px solid black;
+  border-radius: 8px;
+}`],
+    ["Modèle de boîte", String.raw`.boite {
+  width: 300px;
+  padding: 16px;     /* espace à l'intérieur */
+  border: 1px solid; /* bordure */
+  margin: 20px;      /* espace à l'extérieur */
+  box-sizing: border-box;
+}`],
+    ["Flexbox", String.raw`.ligne {
+  display: flex;
+  justify-content: space-between;  /* axe horizontal */
+  align-items: center;             /* axe vertical */
+  gap: 12px;
+  flex-wrap: wrap;
+}`],
+    ["Grille (grid)", String.raw`.grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);  /* 3 colonnes égales */
+  gap: 16px;
+}`],
+    ["Adapter au téléphone", String.raw`@media (max-width: 600px) {
+  .grille { grid-template-columns: 1fr; }
+}`],
+    ["Variables CSS", String.raw`:root { --accent: #0f766e; }
+a { color: var(--accent); }`]
+  ], liens:[
+    ["MDN : apprendre HTML","https://developer.mozilla.org/fr/docs/Learn_web_development/Core/Structuring_content"],
+    ["MDN : apprendre CSS","https://developer.mozilla.org/fr/docs/Learn_web_development/Core/Styling_basics"],
+    ["Guide complet de Flexbox","https://css-tricks.com/snippets/css/a-guide-to-flexbox/"]
+  ]},
+
+  { nom:"SQL", desc:"Le langage pour interroger les bases de données.", fiche:[
+    ["Lire des données", String.raw`SELECT nom, age FROM eleves;     -- certaines colonnes
+SELECT * FROM eleves;            -- toutes les colonnes`],
+    ["Filtrer avec WHERE", String.raw`SELECT * FROM eleves
+WHERE age >= 16 AND classe = 'Première';
+
+-- opérateurs : =  <>  <  >  <=  >=  AND  OR  NOT`],
+    ["Recherches utiles", String.raw`WHERE nom LIKE 'L%'          -- commence par L
+WHERE nom LIKE '%a'          -- finit par a
+WHERE age IN (15, 16, 17)
+WHERE age BETWEEN 15 AND 17
+WHERE email IS NULL          -- valeur absente
+SELECT DISTINCT classe FROM eleves;   -- sans doublons`],
+    ["Trier et limiter", String.raw`SELECT * FROM eleves
+ORDER BY age DESC, nom ASC
+LIMIT 5;`],
+    ["Fonctions d'agrégation", String.raw`SELECT COUNT(*) FROM eleves;       -- nombre de lignes
+SELECT AVG(note) FROM resultats;     -- moyenne
+SELECT MIN(note), MAX(note), SUM(note) FROM resultats;`],
+    ["Regrouper (GROUP BY)", String.raw`SELECT classe, COUNT(*) AS effectif
+FROM eleves
+GROUP BY classe
+HAVING COUNT(*) > 20;     -- filtre sur les groupes`],
+    ["Jointure", String.raw`SELECT e.nom, c.titre
+FROM eleves e
+JOIN cours c ON c.id = e.cours_id;`],
+    ["Insérer, modifier, supprimer", String.raw`INSERT INTO eleves (nom, age) VALUES ('Léa', 17);
+UPDATE eleves SET age = 18 WHERE nom = 'Léa';
+DELETE FROM eleves WHERE age < 10;   -- attention au WHERE !`],
+    ["Créer une table", String.raw`CREATE TABLE eleves (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  age INTEGER,
+  classe TEXT
+);
+DROP TABLE eleves;   -- supprime la table`],
+    ["Types et clés", String.raw`-- INTEGER, REAL, TEXT, DATE, BOOLEAN
+-- PRIMARY KEY : identifie chaque ligne de façon unique
+-- FOREIGN KEY : référence la clé primaire d'une autre table
+-- NOT NULL    : valeur obligatoire
+-- UNIQUE      : pas de doublon`],
+    ["Sous-requête", String.raw`SELECT nom FROM eleves
+WHERE age > (SELECT AVG(age) FROM eleves);`]
+  ], liens:[
+    ["SQL.sh : cours et référence en français","https://sql.sh/"],
+    ["SQLite : essayer du SQL en ligne","https://sqliteonline.com/"]
+  ]},
+
+  { nom:"C", desc:"Un langage rapide et proche de la machine.", fiche:[
+    ["Programme minimal", String.raw`#include <stdio.h>
+
+int main(void) {
+    printf("Bonjour\n");
+    return 0;
+}`],
+    ["Types de base", String.raw`int a = 5;          // entier
+float b = 2.5;       // décimal
+double c = 3.14159;  // décimal plus précis
+char d = 'x';        // un caractère
+// pas de type texte : une chaîne est un tableau de char`],
+    ["Afficher avec printf", String.raw`printf("%d\n", a);        // %d : int
+printf("%f\n", b);        // %f : float / double
+printf("%c\n", d);        // %c : char
+printf("%s\n", "texte");  // %s : chaîne
+printf("%.2f\n", b);      // 2 chiffres après la virgule`],
+    ["Lire avec scanf", String.raw`int n;
+scanf("%d", &n);      // le & est obligatoire pour les nombres
+float x;
+scanf("%f", &x);`],
+    ["Conditions", String.raw`if (n > 0) {
+    printf("positif\n");
+} else if (n == 0) {
+    printf("nul\n");
+} else {
+    printf("négatif\n");
+}
+// && (et)   || (ou)   ! (non)`],
+    ["Boucles", String.raw`for (int i = 0; i < 5; i++) {
+    printf("%d\n", i);
+}
+
+int k = 0;
+while (k < 5) { k++; }
+
+do { k--; } while (k > 0);`],
+    ["Fonctions", String.raw`int carre(int n) {
+    return n * n;
+}
+
+void dire_bonjour(void) {
+    printf("Bonjour\n");
+}`],
+    ["Tableaux", String.raw`int t[5] = {3, 1, 4, 1, 5};
+t[0] = 9;
+for (int i = 0; i < 5; i++) {
+    printf("%d ", t[i]);
+}
+// la taille est fixe et il n'y a pas de vérification des bornes`],
+    ["Chaînes de caractères", String.raw`#include <string.h>
+char mot[20] = "salut";
+strlen(mot);            // longueur : 5
+strcpy(mot, "NSI");     // copie
+strcmp("a", "b");       // compare (0 si identiques)`],
+    ["Pointeurs", String.raw`int a = 5;
+int *p = &a;     // p contient l'adresse de a
+printf("%d\n", *p);   // *p : valeur pointée -> 5
+*p = 8;          // modifie a`],
+    ["Structures", String.raw`struct Eleve {
+    char nom[20];
+    int age;
+};
+struct Eleve e = {"Léa", 17};
+printf("%d\n", e.age);`],
+    ["Compiler et lancer", String.raw`gcc programme.c -o programme
+./programme`]
+  ], liens:[
+    ["Learn-C.org : tutoriel interactif","https://www.learn-c.org/"],
+    ["W3Schools : cours de C","https://www.w3schools.com/c/"]
+  ]},
+
+  { nom:"Java", desc:"Un langage orienté objet très utilisé en entreprise.", fiche:[
+    ["Programme minimal", String.raw`public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bonjour");
+    }
+}`],
+    ["Variables et types", String.raw`int a = 5;
+double b = 2.5;
+char c = 'x';
+boolean ok = true;
+String nom = "Léa";     // String prend une majuscule`],
+    ["Lire au clavier", String.raw`import java.util.Scanner;
+
+Scanner sc = new Scanner(System.in);
+int n = sc.nextInt();
+String mot = sc.nextLine();`],
+    ["Chaînes", String.raw`String s = "bonjour";
+s.length();               // 7
+s.charAt(0);              // 'b'
+s.toUpperCase();
+s.substring(1, 4);        // "onj"
+s.equals("bonjour");      // compare avec equals, pas ==`],
+    ["Conditions", String.raw`if (n > 0) {
+    System.out.println("positif");
+} else if (n == 0) {
+    System.out.println("nul");
+} else {
+    System.out.println("négatif");
+}`],
+    ["Boucles", String.raw`for (int i = 0; i < 5; i++) {
+    System.out.println(i);
+}
+while (n < 10) { n++; }
+for (int x : tableau) {      // parcours d'un tableau
+    System.out.println(x);
+}`],
+    ["Méthodes", String.raw`public static int carre(int n) {
+    return n * n;
+}`],
+    ["Tableaux", String.raw`int[] t = {3, 1, 4};
+t[0] = 9;
+t.length;                       // 3
+int[] vide = new int[10];       // 10 cases à 0`],
+    ["ArrayList", String.raw`import java.util.ArrayList;
+
+ArrayList<Integer> liste = new ArrayList<>();
+liste.add(5);
+liste.get(0);
+liste.size();
+liste.remove(0);`],
+    ["Classe et objet", String.raw`public class Eleve {
+    String nom;
+    int age;
+
+    Eleve(String nom, int age) {     // constructeur
+        this.nom = nom;
+        this.age = age;
+    }
+
+    void se_presenter() {
+        System.out.println("Je suis " + nom);
+    }
+}
+
+Eleve e = new Eleve("Léa", 17);
+e.se_presenter();`],
+    ["Exceptions", String.raw`try {
+    int x = Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+    System.out.println("Ce n'est pas un nombre");
+}`],
+    ["Compiler et lancer", String.raw`javac Main.java
+java Main`]
+  ], liens:[
+    ["Dev.java : apprendre Java (site officiel)","https://dev.java/learn/"],
+    ["Documentation de l’API Java","https://docs.oracle.com/en/java/javase/21/docs/api/"]
+  ]}
+];
+
+/* ============ Code du site ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function rendreTuiles(){
+const PAGES = [
+  ["atelier","Atelier","Écris et lance du code Python en ligne.","Python en ligne"],
+  ["exercices","Cahier d’exercices","Mes exercices classés par chapitre.", EXERCICES.length+" exercices"],
+  ["lecons","Leçons","Toutes les leçons du cours.", LECONS.length+" leçons"],
+  ["notes","Mes notes","Mes résultats et ma moyenne.", NOTES.length+" évaluations"],
+  ["langages","Langages","Une fiche d’aide par langage.", LANGAGES.length+" langages"]
+];
+$("#tiles").innerHTML = PAGES.map(p =>
+  `<a class="tile" href="#${p[0]}"><h2>${p[1]}</h2><p>${p[2]}</p><span class="count">${p[3]}</span></a>`).join("");
+}
+rendreTuiles();
+
+function lien(f, label){
+  return f ? `<a class="btn" href="${esc(f)}" target="_blank" rel="noopener">${label}</a>` : `<span class="tag wip">bientôt</span>`;
+}
+let chapFiltre = "";
+function renderExos(){
+  const q = $("#q-exo").value.trim().toLowerCase();
+  const chaps = [...new Set(EXERCICES.map(e => e.chap))];
+  $("#chips-exo").innerHTML = ["", ...chaps].map(c =>
+    `<button class="chip" type="button" data-chap="${esc(c)}" aria-pressed="${c === chapFiltre}">${c ? esc(c) : "Tous"}</button>`).join("");
+  const L = EXERCICES.filter(e => (!chapFiltre || e.chap === chapFiltre) && (!q || (e.titre + " " + e.chap).toLowerCase().includes(q)));
+  $("#list-exos").innerHTML = L.length ? L.map(e =>
+    `<div class="row"><div><strong>${esc(e.titre)}</strong><small>${esc(e.chap)}</small></div>
+   <div class="right">${e.statut && e.statut !== "fait" ? `<span class="tag wip">${esc(e.statut)}</span>` : ""}
+   ${e.fichier ? `<button class="btn" data-exo="${esc(e.fichier)}">Voir le code</button>` : `<span class="tag wip">bientôt</span>`}
+   <button class="btn" data-del-exo="${EXERCICES.indexOf(e)}">Supprimer</button></div></div>`).join("")
+    : `<div class="empty">Aucun exercice pour le moment. Clique sur « Ajouter un exercice ».</div>`;
+}
+$("#q-exo").addEventListener("input", renderExos);
+$("#chips-exo").addEventListener("click", e => {
+  const b = e.target.closest("[data-chap]"); if(!b) return;
+  chapFiltre = b.dataset.chap; renderExos();
+});
+renderExos();
+
+function renderLecons(){
+  $("#list-lecons").innerHTML = LECONS.length ? LECONS.map((l,i) =>
+    `<div class="row"><div><strong>${esc(l.titre)}</strong><small>${esc(l.chap)}</small></div>
+   <div class="right">${l.texte ? `<button class="btn" data-lecon="${i}">Lire la leçon</button>` : (/^https:\/\//.test(l.fichier || "") ? lien(l.fichier,"Lire la leçon") : `<span class="tag wip">bientôt</span>`)}
+   <button class="btn" data-del-lecon="${i}">Supprimer</button></div></div>`).join("")
+    : `<div class="empty">Aucune leçon pour le moment. Clique sur « Ajouter une leçon ».</div>`;
+}
+renderLecons();
+
+const fmt = d => new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
+const nf = n => String(Math.round(n*100)/100).replace(".",",");
+let manuelles = [], masquees = [];
+let dbDoc = null, dbAtelier = null, minuteur = null;
+function persister(){
+  const etat = { exos: EXERCICES, lecons: LECONS, notes: manuelles, masquees, codes: CODES };
+  if(dbDoc){ dbDoc.set(etat).catch(() => {}); return; }
+  try { localStorage.setItem("nsi-etat", JSON.stringify(etat)); } catch(err) {}
+}
+function sauverAtelier(){
+  if(dbAtelier){ dbAtelier.set({ code: ed.value }).catch(() => {}); return; }
+  try { localStorage.setItem("nsi-atelier", ed.value); } catch(err) {}
+}
+const sauver = () => persister();
+const cle = n => n.date + "|" + n.nom;
+
+function majStats(){
+  const faits = EXERCICES.filter(e => !e.statut || e.statut === "fait").length, tot = EXERCICES.length;
+  const pc = tot ? Math.round(faits / tot * 100) : 0;
+  $("#stats").innerHTML = `<div class="stat"><b>${$("#moy").textContent}</b><span>moyenne sur 20</span></div>
+    <div class="stat"><b>${faits}/${tot}</b><span>exercices faits</span><div class="meter"><i style="width:${pc}%"></i></div></div>
+    <div class="stat"><b>${LECONS.length}</b><span>leçons au programme</span></div>`;
+}
+function courbe(liste){
+  const L = liste.slice().sort((a,b) => a.date.localeCompare(b.date));
+  if(L.length < 2){ $("#chart").innerHTML = ""; return; }
+  const W = 600, H = 180, p = 28, x = i => p + i * (W - 2*p) / (L.length - 1), y = v => H - p - v / 20 * (H - 2*p);
+  const pts = k => L.map((n,i) => n[k] == null ? null : [x(i), y(n[k] / n.sur * 20)]);
+  const poly = a => a.filter(Boolean).map(q => q.join(",")).join(" ");
+  const me = pts("note"), gr = pts("groupe");
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de mes notes sur 20" style="width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px">
+    ${[0,10,20].map(v => `<line x1="${p}" x2="${W-p}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="4" y="${y(v)+4}" font-size="11" fill="var(--muted)">${v}</text>`).join("")}
+    <polyline points="${poly(gr)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
+    <polyline points="${poly(me)}" fill="none" stroke="var(--accent)" stroke-width="3"/>
+    ${me.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="var(--accent)"/>`).join("")}
+  </svg><p class="hint" style="margin:8px 0 20px">Trait plein : mes notes sur 20. Pointillés : moyenne du groupe.</p>`;
+}
+function renderNotes(){
+  const tout = NOTES.filter(n => !masquees.includes(cle(n))).map(n => ({n, b:cle(n)}))
+    .concat(manuelles.map((n,i) => ({n, m:i})));
+  tout.sort((a,b) => b.n.date.localeCompare(a.n.date));
+  $("#body-notes").innerHTML = tout.length ? tout.map(({n,b,m}) =>
+    `<tr><td>${fmt(n.date)}</td><td>${esc(n.nom)}</td><td class="n">${nf(n.note)}/${n.sur}</td>
+     <td class="n">${n.groupe == null ? "–" : nf(n.groupe) + "/" + n.sur}</td>
+     <td class="n">${nf(n.coef ?? 1)}</td>
+     <td><button class="btn" ${m !== undefined ? `data-del-m="${m}"` : `data-del-b="${esc(b)}"`} aria-label="Supprimer la note ${esc(n.nom)}">Supprimer</button></td></tr>`).join("")
+    : `<tr><td colspan="6">Aucune note pour le moment. Clique sur « Ajouter une note ».</td></tr>`;
+  const liste = tout.map(t => t.n);
+  courbe(liste);
+  const totalCoef = liste.reduce((a,n) => a + (n.coef ?? 1), 0);
+  // la moyenne du lycée n'est utilisée que si rien n'a été ajouté ni supprimé
+  const officielle = manuelles.length === 0 && masquees.length === 0 && MOYENNE_OFFICIELLE;
+  // moyenne calculée : chaque note ramenée sur 20, pondérée par son coefficient
+  $("#moy").textContent = officielle ? MOYENNE_OFFICIELLE : (totalCoef ? nf(liste.reduce((a,n) => a + n.note / n.sur * 20 * (n.coef ?? 1), 0) / totalCoef) : "–");
+  $("#moy-label").textContent = officielle ? "moyenne sur 20" : "moyenne sur 20 (calculée)";
+  $("#restore").hidden = masquees.length === 0;
+  majStats();
+}
+renderNotes();
+
+const dn = $("#dlg-note");
+$("#add-note").onclick = () => {
+  $("#f-note").reset();
+  $("#n-date").value = new Date().toISOString().slice(0,10);
+  $("#n-sur").value = 20;
+  $("#n-coef").value = 1;
+  $("#n-err").textContent = "";
+  try { dn.showModal(); } catch(err) { dn.setAttribute("open",""); }
+  $("#n-nom").focus();
+};
+$("#n-cancel").onclick = () => dn.close();
+dn.addEventListener("click", e => { if(e.target === dn) dn.close(); });
+function enregistrer(){
+  const nom = $("#n-nom").value.trim(), date = $("#n-date").value;
+  const note = parseFloat($("#n-note").value), sur = parseFloat($("#n-sur").value), coef = parseFloat($("#n-coef").value);
+  const g = $("#n-groupe").value === "" ? null : parseFloat($("#n-groupe").value);
+  const err = m => { $("#n-err").textContent = m; };
+  if(!nom) return err("Donne un nom à l’évaluation.");
+  if(!date) return err("Choisis une date.");
+  if(isNaN(sur) || sur <= 0) return err("Le barème doit être supérieur à 0.");
+  if(isNaN(coef) || coef <= 0) return err("Le coefficient doit être supérieur à 0.");
+  if(isNaN(note) || note < 0 || note > sur) return err("Ta note doit être comprise entre 0 et " + sur + ".");
+  manuelles.push({ date, nom, note, sur, coef, groupe: g });
+  sauver(); renderNotes(); dn.close();
+}
+// le clic ne passe plus par l'envoi du formulaire (bloqué dans certains aperçus)
+$("#n-save").onclick = enregistrer;
+$("#f-note").addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); enregistrer(); }
+});
+$("#f-note").addEventListener("submit", e => { e.preventDefault(); enregistrer(); });
+$("#body-notes").addEventListener("click", async e => {
+  const bm = e.target.closest("[data-del-m]"), bb = e.target.closest("[data-del-b]");
+  if(!bm && !bb) return;
+  if(!(await boite("Supprimer cette note ?"))) return;
+  if(bm) manuelles.splice(Number(bm.dataset.delM), 1);
+  else masquees.push(bb.dataset.delB);
+  sauver(); renderNotes();
+});
+$("#restore").onclick = () => { masquees = []; sauver(); renderNotes(); };
+
+$("#tiles-lang").innerHTML = LANGAGES.map((l,i) =>
+  `<button class="tile" data-i="${i}" style="font:inherit;color:inherit;text-align:left;cursor:pointer"><h2>${esc(l.nom)}</h2><p>${esc(l.desc)}</p><span class="count">${l.fiche.length} notions · voir la fiche</span></button>`).join("");
+
+const dlg = $("#dlg");
+$("#tiles-lang").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if(!b) return;
+  const l = LANGAGES[b.dataset.i];
+  $("#dlg-title").textContent = "Fiche d’aide : " + l.nom;
+  $("#dlg-desc").textContent = l.desc;
+  $("#dlg-body").innerHTML = l.fiche.map(f => `<h3>${esc(f[0])}</h3><pre><code>${esc(f[1].trim())}</code></pre>`).join("")
+    + (l.liens && l.liens.length ? `<h3>Pour aller plus loin</h3><div class="list">` + l.liens.map(k => `<a class="row" href="${esc(k[1])}" target="_blank" rel="noopener"><strong>${esc(k[0])}</strong><span class="tag">ouvrir</span></a>`).join("") + `</div>` : "");
+  try { dlg.showModal(); } catch(err) { dlg.setAttribute("open",""); }
+});
+$("#list-exos").addEventListener("click", e => {
+  const b = e.target.closest("[data-exo]"); if(!b) return;
+  const ex = EXERCICES.find(x => x.fichier === b.dataset.exo);
+  const code = (typeof CODES !== "undefined" && CODES[b.dataset.exo]) || "# Code introuvable : vérifie que exercices.js est bien dans le dépôt.";
+  $("#dlg-title").textContent = ex.titre;
+  $("#dlg-desc").textContent = ex.chap;
+  $("#dlg-body").innerHTML = `<pre><code>${esc(code)}</code></pre><div class="form-bar"><button class="btn primary" data-open="${esc(b.dataset.exo)}">Ouvrir dans l’atelier</button></div>`;
+  try { dlg.showModal(); } catch(err) { dlg.setAttribute("open",""); }
+});
+$("#close").onclick = () => dlg.close();
+$("#dlg-body").addEventListener("click", async e => {
+  const b = e.target.closest("[data-open]"); if(!b || !CODES[b.dataset.open]) return;
+  if(ed.value.trim() && !(await boite("Remplacer le code de l’atelier par cet exercice ?"))) return;
+  ed.value = CODES[b.dataset.open]; ed.dispatchEvent(new Event("input"));
+  dlg.close(); show("atelier");
+  try { history.replaceState(null, "", "#atelier"); } catch(err) {}
+});
+dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
+
+function boite(msg, champ){
+  return new Promise(res => {
+    const d = $("#dlg-ok"), inp = $("#ok-in");
+    $("#ok-msg").textContent = msg; inp.hidden = !champ; inp.value = "";
+    let fini = false;
+    const fin = v => { if(fini) return; fini = true; res(v); if(d.open) d.close(); };
+    $("#ok-oui").onclick = () => fin(champ ? inp.value : true);
+    $("#ok-non").onclick = () => fin(champ ? "" : false);
+    inp.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); fin(inp.value); } };
+    d.onclose = () => fin(champ ? "" : false);
+    try { d.showModal(); } catch(err) { d.setAttribute("open",""); }
+    if(champ) inp.focus(); else $("#ok-oui").focus();
+  });
+}
+function majTout(){ rendreTuiles(); majStats(); remplirAtelier(); }
+const ouvrir = d => { try { d.showModal(); } catch(err) { d.setAttribute("open",""); } };
+const dx = $("#dlg-exo"), dll = $("#dlg-lecon");
+$("#add-exo").onclick = () => { ["x-titre","x-chap","x-code"].forEach(i => $("#"+i).value = ""); $("#x-err").textContent = ""; ouvrir(dx); $("#x-titre").focus(); };
+$("#x-cancel").onclick = () => dx.close();
+$("#x-save").onclick = () => {
+  const titre = $("#x-titre").value.trim(), chap = $("#x-chap").value.trim() || "Divers", code = $("#x-code").value;
+  if(!titre){ $("#x-err").textContent = "Donne un titre à l’exercice."; return; }
+  let fichier = "";
+  if(code.trim()){ fichier = "exercices/" + Date.now() + ".py"; CODES[fichier] = code; }
+  EXERCICES.push({ chap, titre, statut: "fait", fichier });
+  persister(); renderExos(); majTout(); dx.close();
+};
+$("#add-lecon").onclick = () => { ["l-titre","l-chap","l-lien","l-texte"].forEach(i => $("#"+i).value = ""); $("#l-err").textContent = ""; ouvrir(dll); $("#l-titre").focus(); };
+$("#l-cancel").onclick = () => dll.close();
+$("#l-save").onclick = () => {
+  const titre = $("#l-titre").value.trim(), chap = $("#l-chap").value.trim() || "Divers", lien = $("#l-lien").value.trim(), texte = $("#l-texte").value;
+  if(!titre){ $("#l-err").textContent = "Donne un titre à la leçon."; return; }
+  if(lien && !/^https:\/\//.test(lien)){ $("#l-err").textContent = "Le lien doit commencer par https://"; return; }
+  LECONS.push({ chap, titre, fichier: lien, texte });
+  persister(); renderLecons(); majTout(); dll.close();
+};
+$("#list-exos").addEventListener("click", async e => {
+  const d = e.target.closest("[data-del-exo]");
+  if(!d || !(await boite("Supprimer cet exercice ?"))) return;
+  const ex = EXERCICES.splice(Number(d.dataset.delExo), 1)[0];
+  if(ex && ex.fichier) delete CODES[ex.fichier];
+  persister(); renderExos(); majTout();
+});
+$("#list-lecons").addEventListener("click", async e => {
+  const v = e.target.closest("[data-lecon]"), d = e.target.closest("[data-del-lecon]");
+  if(v){
+    const l = LECONS[v.dataset.lecon];
+    $("#dlg-title").textContent = l.titre; $("#dlg-desc").textContent = l.chap;
+    $("#dlg-body").innerHTML = `<div style="white-space:pre-wrap">${esc(l.texte)}</div>`;
+    ouvrir(dlg); return;
+  }
+  if(d && await boite("Supprimer cette leçon ?")){ LECONS.splice(Number(d.dataset.delLecon), 1); persister(); renderLecons(); majTout(); }
+});
+const VUES = ["accueil","atelier","exercices","lecons","notes","langages"];
+function show(id){
+  const ok = VUES.includes(id) ? id : "accueil";
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === ok));
+  document.querySelectorAll("nav a").forEach(a => {
+    if(a.getAttribute("href") === "#"+ok) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+  return ok;
+}
+// Tous les liens internes (#...) changent de page sans recharger
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if(!a) return;
+  e.preventDefault();
+  const id = show(a.getAttribute("href").slice(1));
+  try { history.replaceState(null, "", "#" + id); } catch(err) {}
+});
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+let depart = "accueil";
+try { depart = location.hash.slice(1) || "accueil"; } catch(err) {}
+show(depart);
+
+/* ---------- Atelier : Python dans le navigateur (Pyodide) ---------- */
+const ed = $("#code"), out = $("#out"), runBtn = $("#run");
+ed.addEventListener("input", () => { clearTimeout(minuteur); minuteur = setTimeout(sauverAtelier, 800); });
+ed.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); runBtn.click(); return; }
+  if(e.key === "Tab"){
+    e.preventDefault();
+    const s = ed.selectionStart;
+    ed.setRangeText("    ", s, ed.selectionEnd, "end");
+    ed.dispatchEvent(new Event("input"));
+  }
+});
+
+function remplirAtelier(){
+  $("#load").innerHTML = '<option value="">Charger un exercice…</option>' + EXERCICES.filter(x => CODES[x.fichier]).map(x =>
+    `<option value="${esc(x.fichier)}">${esc(x.titre)}</option>`).join("");
+}
+remplirAtelier();
+$("#load").onchange = async e => {
+  if(!e.target.value) return;
+  if(ed.value.trim() && !(await boite("Remplacer le code actuel par cet exercice ?"))){ e.target.value = ""; return; }
+  ed.value = CODES[e.target.value];
+  ed.dispatchEvent(new Event("input"));
+  e.target.value = "";
+};
+$("#clear").onclick = () => {
+  ed.value = ""; ed.dispatchEvent(new Event("input"));
+  out.className = ""; out.textContent = ">>> Clique sur Exécuter pour voir le résultat ici.";
+  ed.focus();
+};
+
+const tortue = $("#tortue");
+let skReady = null;
+function charger(src){
+  return new Promise((ok, ko) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok;
+    s.onerror = () => ko(new Error("Impossible de charger Python. Vérifie ta connexion internet."));
+    document.head.appendChild(s);
+  });
+}
+function chargerPython(){
+  if(!skReady){
+    const base = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/";
+    skReady = charger(base + "skulpt.min.js").then(() => charger(base + "skulpt-stdlib.js"));
+    skReady.catch(() => { skReady = null; });
+  }
+  return skReady;
+}
+
+runBtn.onclick = async () => {
+  if(!ed.value.trim()){ out.className = ""; out.textContent = "Écris du code avant de l’exécuter."; return; }
+  runBtn.disabled = true; out.className = "";
+  out.textContent = window.Sk ? "" : "Chargement de Python…";
+  try {
+    await chargerPython();
+    out.textContent = "";
+    tortue.innerHTML = "";
+    tortue.style.display = /turtle/.test(ed.value) ? "block" : "none";
+    Sk.TurtleGraphics = { target: "tortue", width: 600, height: 400 };
+    Sk.configure({
+      output: t => { out.textContent += t; },
+      read: f => {
+        if(!Sk.builtinFiles || Sk.builtinFiles.files[f] === undefined) throw "Fichier introuvable : " + f;
+        return Sk.builtinFiles.files[f];
+      },
+      inputfun: p => boite(p || "Le programme attend une valeur :", true),
+      inputfunTakesPrompt: true,
+      __future__: Sk.python3
+    });
+    await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, ed.value, true));
+    if(!out.textContent) out.textContent = "(Le programme n’a rien affiché.)";
+  } catch(e){
+    out.className = "err";
+    out.textContent += "\n" + String(e).trim();
+  } finally {
+    runBtn.disabled = false;
+  }
+};
+
+try { const t = localStorage.getItem("nsi-theme"); if(t) document.documentElement.setAttribute("data-theme", t); } catch(err) {}
+$("#theme").onclick = () => {
+  const r = document.documentElement;
+  const actuel = r.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const t = actuel === "dark" ? "light" : "dark"; r.setAttribute("data-theme", t);
+  try { localStorage.setItem("nsi-theme", t); } catch(err) {}
+};
+async function chargerDonnees(){
+  let etat = null, atelier = "", raison = "";
+  try {
+    for(let i = 0; i < 100 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
+    const db = window.claude ? await claude.use("db") : null;
+    const user = window.claude ? await claude.use("user") : null;
+    if(!db || !user) raison = "connexion au compte indisponible";
+    const id = db && user ? await user.id() : null;
+    if(id){
+      const col = db.collection("data/users/" + id);
+      dbDoc = col.doc("etat"); dbAtelier = col.doc("atelier");
+      const [a, b] = await Promise.all([dbDoc.get(), dbAtelier.get()]);
+      etat = a.exists ? a.data() : {}; atelier = b.exists ? (b.data().code || "") : "";
+      $("#mode").textContent = "Compte connecté : tes données sont enregistrées dans ta base privée, que toi seul peux lire.";
+    }
+  } catch(err) { dbDoc = dbAtelier = null; etat = null; raison = (err && err.message) || "erreur"; }
+  if(!dbDoc){
+    try { etat = JSON.parse(localStorage.getItem("nsi-etat") || "{}"); atelier = localStorage.getItem("nsi-atelier") || ""; } catch(err) { etat = {}; }
+    $("#mode").textContent = "Mode local : tes données restent dans ce navigateur. Ouvre le site depuis ton compte Claude pour les retrouver partout." + (raison ? " (" + raison + ")" : "");
+  }
+  etat = etat || {};
+  EXERCICES = etat.exos || []; LECONS = etat.lecons || []; manuelles = etat.notes || []; masquees = etat.masquees || []; CODES = etat.codes || {};
+  ed.value = atelier;
+  renderExos(); renderLecons(); renderNotes(); majTout();
+}
+chargerDonnees();
+</script>
+</body>
+</html>
